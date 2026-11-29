@@ -8,7 +8,7 @@
 //! | `system_display_language()`                 | Código del idioma del sistema, p. ej. `"es-ES"`.             |
 //! | `SystemWebBrowser`                          | Abrir enlaces en el navegador (puerto `WebBrowser`).         |
 //! | `SystemCommandRunner`                       | Ejecutar las macros en el equipo, sin ventana (puerto `SystemCommandRunner`). |
-//! | `SystemUserCipher`                          | Cifrar los ficheros con la cuenta del usuario (sin contraseña). |
+//! | `user_encryption(data_folder)`              | Cómo cifra la versión instalada (`UserEncryption`).          |
 //! | `claim_single_instance(scope, folder)`, `InstanceStartup`, `LaunchRequests` | Una sola consola abierta a la vez (por `scope`); lanzarla otra vez la muestra o le hace abrir una pestaña en `folder`. |
 //! | `SystemFolderContextMenu`                   | "Abrir Console aquí" en el menú de las carpetas (puerto `FolderContextMenu`). |
 //! | `SystemProgramShortcuts`                    | Accesos directos en el menú de aplicaciones y el escritorio (puerto `ProgramShortcuts`). |

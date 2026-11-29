@@ -1,6 +1,5 @@
 //! Linux: el PTY lo pone `portable-pty`; aquí va lo demás que depende del
-//! sistema. Pendiente: bandeja del sistema, "Abrir Console aquí" y el cifrado
-//! de la versión instalada.
+//! sistema. Pendiente: bandeja del sistema y "Abrir Console aquí".
 
 mod clock;
 mod folder_menu;
@@ -14,10 +13,14 @@ mod program_shortcuts;
 mod shell_profiles;
 mod single_instance;
 mod system_commands;
-// La portable cifra con contraseña.
+// La portable cifra siempre con contraseña.
 #[cfg(not(feature = "portable"))]
 mod user_encryption;
 mod web_browser;
+
+// La portable no usa el llavero, pero Cargo no quita una dependencia según la variante.
+#[cfg(feature = "portable")]
+use keyring as _;
 
 pub use clock::LinuxClock as SystemClock;
 pub use folder_menu::NoFolderMenu as SystemFolderContextMenu;
@@ -30,7 +33,7 @@ pub use shell_profiles::available_shell_profiles;
 pub use single_instance::{claim_single_instance, LaunchRequests, Startup as InstanceStartup};
 pub use system_commands::LinuxCommandRunner as SystemCommandRunner;
 #[cfg(not(feature = "portable"))]
-pub use user_encryption::UnavailableUserCipher as SystemUserCipher;
+pub use user_encryption::user_encryption;
 pub use web_browser::LinuxWebBrowser as SystemWebBrowser;
 
 /// En Linux no hay que preparar nada antes de la primera pestaña.

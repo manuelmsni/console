@@ -41,6 +41,8 @@ command -v cargo > /dev/null || stop_release "no se encuentra cargo"
 git rev-parse --is-inside-work-tree > /dev/null 2>&1 || stop_release "esta carpeta no es un repositorio git"
 origin=$(git remote get-url origin 2> /dev/null) ||
     stop_release "no hay remoto 'origin' (git remote add origin https://github.com/<usuario>/<repo>.git)"
+[[ -n $(git config user.name) && -n $(git config user.email) ]] ||
+    stop_release "falta el nombre o el correo de git (git config user.name, git config user.email)"
 [[ -z $(git status --porcelain) ]] || stop_release "hay cambios sin confirmar; haz commit o descártalos antes"
 [[ -z $(git tag --list "$tag") ]] || stop_release "la etiqueta $tag ya existe"
 # Antes de crear nada: sin acceso, el commit y la etiqueta se quedarían a medias.

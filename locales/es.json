@@ -316,15 +316,17 @@
 
   "encryption.error.encrypt": "Windows no pudo cifrar la configuración.",
   "encryption.error.encrypt_with_password": "No se pudieron cifrar los datos.",
-  "encryption.error.not_available": "En Linux todavía no hay almacenamiento cifrado: no se guarda nada. Usa la versión portable.",
+  "encryption.error.keyring": "Console no puede sacar del llavero del sistema la clave de tus datos guardados. Desbloquea el llavero (o inicia sesión en tu escritorio de la forma normal) y vuelve a abrir Console. No se ha cambiado nada.",
   "encryption.error.decrypt_with_password": "No se pudieron descifrar los datos (están dañados o se guardaron con otra contraseña).",
   "encryption.error.decrypt": "No se pudo descifrar la configuración (¿es de otro usuario u otro equipo?).",
 
   "unlock.create.title": "Crea la contraseña",
   "unlock.create.explanation": "Esta es la consola portable: todo lo que guarda (comandos, pestañas, ajustes, servidores SSH) se queda junto al programa, cifrado con esta contraseña, para que puedas llevarlo a otro equipo. Usa al menos {count} caracteres. Si la olvidas, los datos no se pueden recuperar.",
+  "unlock.create.explanation_installed": "Este equipo no tiene llavero, así que todo lo que guarda Console (comandos, pestañas, ajustes, servidores SSH) se cifra con una contraseña. Usa al menos {count} caracteres. Si la olvidas, los datos no se pueden recuperar.",
   "unlock.create.button": "Crear y abrir",
   "unlock.open.title": "Desbloquea la consola",
   "unlock.open.explanation": "Escribe la contraseña de esta consola portable.",
+  "unlock.open.explanation_installed": "Escribe la contraseña de tus datos de Console.",
   "unlock.open.button": "Abrir",
   "unlock.data_folder": "Datos: {path}",
   "unlock.password": "Contraseña",

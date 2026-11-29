@@ -36,10 +36,12 @@ mod new_tab_dialog;
 mod places_tab;
 mod pointer_cursor;
 mod rename_in_place;
-#[cfg(feature = "portable")]
+#[cfg(any(feature = "portable", not(windows)))]
 mod unlock_screen;
-#[cfg(feature = "portable")]
-pub use unlock_screen::PortableStartup;
+#[cfg(any(feature = "portable", not(windows)))]
+pub use unlock_screen::PasswordStartup;
+#[cfg(all(not(windows), not(feature = "portable")))]
+pub use unlock_screen::LockedOutNotice;
 mod settings_window;
 mod shortcuts;
 mod shortcuts_tab;

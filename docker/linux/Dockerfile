@@ -5,7 +5,7 @@ FROM lscr.io/linuxserver/webtop:debian-xfce
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         build-essential pkg-config curl ca-certificates git openssh-client \
-        libgtk-3-dev libxdo-dev libayatana-appindicator3-dev \
+        libdbus-1-dev libgtk-3-dev libxdo-dev libayatana-appindicator3-dev \
         libx11-dev libxcursor-dev libxrandr-dev libxi-dev \
         libxkbcommon-dev libxkbcommon-x11-0 libwayland-dev \
         libgl1-mesa-dri libegl1 \

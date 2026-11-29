@@ -99,7 +99,7 @@ fn example_bar() -> MacroBar {
     let home_folder = MacroFields {
         name: tr("examples.macro_home_folder"),
         icon: Some("home".to_string()),
-        command: "explorer \"%USERPROFILE%\"".to_string(),
+        command: if cfg!(windows) { "explorer \"%USERPROFILE%\"" } else { "xdg-open \"$HOME\"" }.to_string(),
     };
     bar.create_macro(MacroLocation::Bar, home_folder).expect("macro de ejemplo válida");
     bar

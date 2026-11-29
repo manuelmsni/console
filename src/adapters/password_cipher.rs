@@ -83,6 +83,44 @@ impl FileCipher for PasswordCipher {
     }
 }
 
+/// Marca de los ficheros cifrados con la clave del llavero (Linux).
+#[cfg(any(test, all(not(windows), not(feature = "portable"))))]
+pub const KEYRING_FILE_MARK: &[u8] = b"CONSOLE-KEYRING-1\n";
+
+/// El mismo cifrado, con una clave al azar que guarda el llavero en vez de
+/// salir de una contraseña.
+#[cfg(any(test, all(not(windows), not(feature = "portable"))))]
+pub struct KeyringCipher(PasswordCipher);
+
+#[cfg(any(test, all(not(windows), not(feature = "portable"))))]
+impl KeyringCipher {
+    pub fn new_key() -> Zeroizing<Vec<u8>> {
+        let mut key = Zeroizing::new(vec![0; KEY_SIZE]);
+        OsRng.fill_bytes(&mut key);
+        key
+    }
+
+    /// `None` si no tiene el tamaño de una clave.
+    pub fn from_key(key: &[u8]) -> Option<Self> {
+        (key.len() == KEY_SIZE).then(|| Self(PasswordCipher { cipher: XChaCha20Poly1305::new(Key::from_slice(key)) }))
+    }
+}
+
+#[cfg(any(test, all(not(windows), not(feature = "portable"))))]
+impl FileCipher for KeyringCipher {
+    fn file_mark(&self) -> &'static [u8] {
+        KEYRING_FILE_MARK
+    }
+
+    fn encrypt(&self, plain: &[u8]) -> Result<Vec<u8>, String> {
+        self.0.encrypt(plain)
+    }
+
+    fn decrypt(&self, encrypted: &[u8]) -> Result<Vec<u8>, String> {
+        self.0.decrypt(encrypted)
+    }
+}
+
 #[derive(Debug, PartialEq, Eq)]
 pub enum UnlockError {
     WrongPassword,
@@ -222,6 +260,15 @@ mod tests {
 
         assert!(cipher.decrypt(&encrypted).is_err());
         let _ = fs::remove_dir_all(folder);
+    }
+
+    #[test]
+    fn a_keyring_key_opens_only_what_it_encrypted() {
+        let cipher = KeyringCipher::from_key(&KeyringCipher::new_key()).unwrap();
+        let encrypted = cipher.encrypt(b"comandos").unwrap();
+        assert_eq!(cipher.decrypt(&encrypted).unwrap(), b"comandos");
+        assert!(KeyringCipher::from_key(&KeyringCipher::new_key()).unwrap().decrypt(&encrypted).is_err());
+        assert!(KeyringCipher::from_key(b"corta").is_none());
     }
 
     #[test]

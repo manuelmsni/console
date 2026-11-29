@@ -9,7 +9,10 @@ use windows_sys::Win32::Security::Cryptography::{
     CryptProtectData, CryptUnprotectData, CRYPTPROTECT_UI_FORBIDDEN, CRYPT_INTEGER_BLOB,
 };
 
-use crate::adapters::file_cipher::FileCipher;
+use std::path::Path;
+use std::sync::Arc;
+
+use crate::adapters::file_cipher::{FileCipher, UserEncryption};
 use crate::i18n::tr;
 
 /// Dato extra propio de esta app: otro programa del mismo usuario que llame
@@ -19,6 +22,11 @@ const APP_ENTROPY: &[u8] = b"consola: configuracion v1";
 /// Marca al principio de los ficheros cifrados así, para distinguirlos de los
 /// de versiones anteriores, que se guardaban en texto plano.
 const FILE_MARK: &[u8] = b"CONSOLA-DPAPI-1\n";
+
+/// En Windows siempre se puede: DPAPI.
+pub fn user_encryption(_data_folder: &Path) -> UserEncryption {
+    UserEncryption::Ready(Arc::new(WindowsUserCipher))
+}
 
 /// Cifrado ligado a la cuenta de Windows: sin contraseña, pero solo sirve en
 /// este equipo y con este usuario.

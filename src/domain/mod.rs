@@ -4,11 +4,15 @@
 pub mod app_settings;
 pub mod command_history;
 pub mod command_library;
+// En Windows la clave la da el sistema (DPAPI): solo se usa en los tests.
+#[cfg(any(test, all(not(windows), not(feature = "portable"))))]
+#[cfg_attr(windows, allow(dead_code))]
+pub mod data_key;
 pub mod history_scrollbar;
 pub mod hover_feedback;
 pub mod local_time;
 pub mod macro_bar;
-#[cfg_attr(not(feature = "portable"), allow(dead_code))]
+#[cfg_attr(all(windows, not(feature = "portable")), allow(dead_code))]
 pub mod master_password;
 pub mod program_shortcut;
 pub mod saved_places;

@@ -6,9 +6,9 @@ services:
     build: .
     image: console-build
     user: "${PUID:-1000}:${PGID:-1000}"
-    environment:
-      # Vacío salvo que exista en quien ejecuta (solo hace falta para publicar).
-      GITHUB_TOKEN:
+    # En memoria: aquí deja el token scripts/release-docker.sh al publicar.
+    tmpfs:
+      - /run/secrets:mode=1777
     volumes:
       - ../..:/workspace/console
       - cache:/cache

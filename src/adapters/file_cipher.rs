@@ -11,3 +11,16 @@ pub trait FileCipher: Send + Sync {
     fn encrypt(&self, plain: &[u8]) -> Result<Vec<u8>, String>;
     fn decrypt(&self, encrypted: &[u8]) -> Result<Vec<u8>, String>;
 }
+
+/// Cómo cifra la versión instalada en este equipo.
+#[cfg(not(feature = "portable"))]
+pub enum UserEncryption {
+    /// Con la cuenta del usuario, sin preguntar nada.
+    Ready(std::sync::Arc<dyn FileCipher>),
+    /// No hay llavero: con contraseña, como la portable.
+    #[cfg(not(windows))]
+    AskPassword,
+    /// Hay datos cifrados y no se puede conseguir su clave: no tocar nada.
+    #[cfg(not(windows))]
+    Unavailable,
+}

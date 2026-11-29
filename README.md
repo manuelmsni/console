@@ -1,11 +1,14 @@
 # Console
 
-A tabbed terminal for Windows, written in Rust, built for people who live in the command
+A tabbed terminal for Windows and Linux, written in Rust, built for people who live in the command
 line: keep your frequent commands in a tree, reopen your sessions where you left them, and
 select and copy text even when the program inside (Claude Code over SSH, for example)
 captures the mouse.
 
 ## Features
+
+The list below describes the Windows version. The Linux version is new and does not have all
+of it yet: see [Linux](#linux).
 
 - **Tabs** with cmd or PowerShell. `Ctrl + Shift + T` opens one, middle click or `×` closes
   it, `Ctrl + ←` / `Ctrl + →` switch between them. Double-click a tab to rename it.
@@ -117,9 +120,25 @@ everyone.
 - Each file is encrypted with **XChaCha20-Poly1305**, which also detects any tampering.
 - The password is never stored. If you forget it, the data cannot be recovered.
 
+## Linux
+
+Early support, tested only on X11 with XFCE. Download `console-linux-x64` (or the portable
+one), then `chmod +x console-linux-x64` and run it. It needs GTK 3, D-Bus and glibc 2.35 or later
+(Ubuntu 22.04 or equivalent).
+
+- Tabs open bash, zsh or fish.
+- The normal version keeps its data in `~/.config/console/`, encrypted with a random key stored
+  in your system keyring (Secret Service: GNOME Keyring, KWallet...). Without a keyring it asks
+  for a password, like the portable version.
+- Not available yet: system tray (closing the window exits), per-tab command history,
+  “Open Console here”, and some texts still mention Windows.
+
+To build it you also need the development packages of GTK 3, D-Bus, libxdo and
+libxkbcommon; `docker/build/` has everything ready.
+
 ## Platform support
 
-Windows only for now. Everything that depends on the operating system is isolated in
+Windows and Linux. Everything that depends on the operating system is isolated in
 `src/adapters/platform/`, so other systems can be added by implementing the same small set of
 pieces (listed in `src/adapters/platform/mod.rs`).
 
@@ -138,6 +157,8 @@ Each release on GitHub contains one executable per kind of build, plus `SHA256SU
 |---|---|
 | `console-windows-x64.exe` | Windows |
 | `console-windows-x64-portable.exe` | Windows, portable |
+| `console-linux-x64` | Linux |
+| `console-linux-x64-portable` | Linux, portable |
 
 Each copy of the app only updates itself with the file of its own kind, and checks it against
 `SHA256SUMS.txt` before installing it.

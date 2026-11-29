@@ -11,7 +11,7 @@ pub mod data_folder;
 pub mod file_cipher;
 pub mod github_releases;
 pub mod json_ssh_server_store;
-#[cfg_attr(not(feature = "portable"), allow(dead_code))]
+#[cfg_attr(all(windows, not(feature = "portable")), allow(dead_code))]
 pub mod password_cipher;
 pub mod platform;
 pub mod pty_shell;

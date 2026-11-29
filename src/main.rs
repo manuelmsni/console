@@ -46,7 +46,8 @@ use domain::updates::{BuildKind, Version};
 #[cfg(not(feature = "portable"))]
 fn main() -> eframe::Result<()> {
     use adapters::data_folder::rename_user_folder_of_older_versions;
-    use adapters::platform::SystemUserCipher;
+    use adapters::file_cipher::UserEncryption;
+    use adapters::platform::user_encryption;
 
     wait_for_previous_version_after_update();
     let folder_to_open = folder_to_open_from(&std::env::args().collect::<Vec<_>>());
@@ -64,7 +65,14 @@ fn main() -> eframe::Result<()> {
     let data_location = DataFolder::user_config_location();
     rename_user_folder_of_older_versions(&data_location);
     rename_files_of_older_versions(&data_location);
-    let data = DataFolder::new(data_location, Arc::new(SystemUserCipher));
+    let cipher = match user_encryption(&data_location) {
+        UserEncryption::Ready(cipher) => cipher,
+        #[cfg(not(windows))]
+        UserEncryption::AskPassword => return run_after_password(data_location, launch_requests, folder_to_open, system_language),
+        #[cfg(not(windows))]
+        UserEncryption::Unavailable => return run_locked_out_notice(&system_language),
+    };
+    let data = DataFolder::new(data_location, cipher);
     // Los ajustes se leen antes de crear la ventana: el idioma hace falta ya para su título.
     let (app_settings, settings_warning) = load_settings_and_language(&data, &system_language);
 
@@ -84,8 +92,6 @@ fn main() -> eframe::Result<()> {
 #[cfg(feature = "portable")]
 fn main() -> eframe::Result<()> {
     use adapters::data_folder::rename_portable_folder_of_older_versions;
-    use adapters::egui_ui::PortableStartup;
-    use adapters::file_cipher::FileCipher;
 
     wait_for_previous_version_after_update();
     let data_location = DataFolder::next_to_program_location();
@@ -98,9 +104,24 @@ fn main() -> eframe::Result<()> {
     };
     // No van cifrados: son los mismos programas para todos.
     prepare_terminal_host_or_keep_the_system_one(&data_location.join("conpty"));
+    let system_language = system_display_language();
+    run_after_password(data_location, launch_requests, folder_to_open, system_language)
+}
+
+/// Pide la contraseña (o la crea) y, con ella, abre la consola. La usan la
+/// portable y, donde no hay llavero, la instalada.
+#[cfg(any(feature = "portable", not(windows)))]
+fn run_after_password(
+    data_location: std::path::PathBuf,
+    launch_requests: Option<LaunchRequests>,
+    folder_to_open: Option<String>,
+    system_language: String,
+) -> eframe::Result<()> {
+    use adapters::egui_ui::PasswordStartup;
+    use adapters::file_cipher::FileCipher;
+
     // Hasta saber la contraseña no se pueden leer los ajustes: de momento, el
     // idioma del sistema.
-    let system_language = system_display_language();
     i18n::set_language(None, &system_language);
 
     eframe::run_native(
@@ -117,7 +138,21 @@ fn main() -> eframe::Result<()> {
                 let startup = Startup { data, app_settings, settings_warning, system_language };
                 build_console_app(egui_context, desktop, startup)
             });
-            Ok(Box::new(PortableStartup::new(&key_folder, desktop, open_console)))
+            Ok(Box::new(PasswordStartup::new(&key_folder, desktop, open_console)))
+        }),
+    )
+}
+
+#[cfg(all(not(windows), not(feature = "portable")))]
+fn run_locked_out_notice(system_language: &str) -> eframe::Result<()> {
+    i18n::set_language(None, system_language);
+    let problem = i18n::tr("encryption.error.keyring");
+    eframe::run_native(
+        "Console",
+        window_options(),
+        Box::new(|creation_context| {
+            prepare_look(&creation_context.egui_ctx);
+            Ok(Box::new(adapters::egui_ui::LockedOutNotice(problem)))
         }),
     )
 }

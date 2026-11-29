@@ -32,5 +32,5 @@ pub use shell_profiles::available_shell_profiles;
 pub use system_commands::WindowsCommandRunner as SystemCommandRunner;
 pub use single_instance::{claim_single_instance, LaunchRequests, Startup as InstanceStartup};
 #[cfg(not(feature = "portable"))]
-pub use user_encryption::WindowsUserCipher as SystemUserCipher;
+pub use user_encryption::user_encryption;
 pub use web_browser::WindowsWebBrowser as SystemWebBrowser;

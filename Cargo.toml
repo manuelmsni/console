@@ -36,6 +36,8 @@ png = "0.17"
 png = "0.17"
 # La hora local.
 libc = "0.2"
+# La clave de los datos en el llavero del sistema (Secret Service, por D-Bus).
+keyring = { version = "3", features = ["sync-secret-service", "crypto-rust"] }
 
 # Solo para Windows: el resto de dependencias sirven en cualquier sistema.
 [target.'cfg(windows)'.dependencies]
