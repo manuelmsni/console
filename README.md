@@ -133,6 +133,8 @@ Drive → Settings → Manage apps shows its size and lets you delete it. Builds
 only offer it when built with a Google client ID (`CONSOLE_GOOGLE_CLIENT_ID` and
 `CONSOLE_GOOGLE_CLIENT_SECRET`).
 
+What is sent where, and how to delete it: [privacy policy](PRIVACY.md).
+
 ## Linux
 
 Early support, tested only on X11 with XFCE. Download `console-linux-x64` (or the portable
