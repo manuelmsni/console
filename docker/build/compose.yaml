@@ -1,0 +1,17 @@
+# Compilar y probar Console sin instalar nada. Ver docker/build/README.md.
+name: console-build
+
+services:
+  build:
+    build: .
+    image: console-build
+    user: "${PUID:-1000}:${PGID:-1000}"
+    environment:
+      # Vacío salvo que exista en quien ejecuta (solo hace falta para publicar).
+      GITHUB_TOKEN:
+    volumes:
+      - ../..:/workspace/console
+      - cache:/cache
+
+volumes:
+  cache:

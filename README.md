@@ -171,7 +171,8 @@ else, you can check that it is an official build:
 To publish a version (maintainers):
 
 ```
-./scripts/release.ps1 1.2.0 -Notes "What changed"
+./scripts/release.ps1 1.2.0 -Notes "What changed"          # Windows
+./scripts/release.sh 1.2.0 "What changed"                  # Linux
 ```
 
 It runs the tests, bumps the version, tags the commit and pushes it. GitHub Actions then builds

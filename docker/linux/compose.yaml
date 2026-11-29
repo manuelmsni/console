@@ -18,7 +18,8 @@ services:
       - ../..:/workspace/console
       - home:/config
     shm_size: 1gb
-    restart: unless-stopped
+    # Solo se enciende cuando se va a usar: tiene sudo y se ve por web.
+    restart: "no"
 
 volumes:
   home:

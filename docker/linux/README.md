@@ -19,13 +19,8 @@ cargo test
 cargo run
 ```
 
-Para comprobar sin salir de Linux que Windows sigue compilando (no ejecuta sus
-tests ni sustituye a probar en Windows):
-
-```
-cargo check --all-targets --target x86_64-pc-windows-gnu
-cargo check --all-targets --target x86_64-pc-windows-gnu --features portable
-```
+Al terminar, apagarlo con `docker compose stop`. Para compilar y pasar tests sin escritorio,
+ver `docker/build/`.
 
 Solo para la red local: no abrir el puerto a Internet. El escritorio tiene `sudo` sin
 contraseña.

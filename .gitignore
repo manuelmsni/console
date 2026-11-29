@@ -5,3 +5,5 @@
 /.cargo/
 # Contraseña y ajustes del escritorio Linux de pruebas.
 /docker/linux/.env
+# Usuario con el que se compila en este equipo.
+/docker/build/.env
