@@ -10,6 +10,7 @@ pub mod local_time;
 pub mod macro_bar;
 #[cfg_attr(not(feature = "portable"), allow(dead_code))]
 pub mod master_password;
+pub mod program_shortcut;
 pub mod saved_places;
 pub mod screen_snapshot;
 pub mod shell_profile;

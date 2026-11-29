@@ -46,6 +46,8 @@ captures the mouse.
 - **Configurable shortcuts** (Settings → Shortcuts).
 - **Multi-line input**: `Ctrl + Enter` adds a line break instead of running what you typed
   (PowerShell, Claude Code...). It can be turned off or changed in Settings → Shortcuts.
+- **Shortcuts to the app** (Settings → General): one switch for the Start menu and another for
+  the desktop.
 - **Languages**: English, Spanish and French, following Windows by default.
 - **Updates**: when a new version is published, a small button appears next to the window
   controls. Nothing is downloaded until you accept; the download is checked against its

@@ -78,6 +78,7 @@ impl SettingsWindow {
 
 impl ConsoleApp {
     pub(super) fn open_settings(&mut self) {
+        self.refresh_program_shortcuts();
         // Por si se han creado claves por fuera desde la última vez.
         if let Err(error) = self.ssh_settings.reload_keys() {
             self.show_status(error);
@@ -141,7 +142,13 @@ impl ConsoleApp {
                                     .as_ref()
                                     .map(|_| self.folder_context_menu_is_enabled),
                             };
-                            TabActions::General(show_general_tab(ui, self.app_settings.settings(), &new_tabs, &updates))
+                            TabActions::General(show_general_tab(
+                                ui,
+                                self.app_settings.settings(),
+                                &new_tabs,
+                                &self.enabled_program_shortcuts,
+                                &updates,
+                            ))
                         }
                         SettingsTab::Places => {
                             let known_servers = self.ssh_settings.known_destinations();

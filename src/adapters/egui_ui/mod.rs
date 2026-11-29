@@ -63,10 +63,11 @@ use crate::application::app_settings_service::AppSettingsService;
 use crate::application::command_library_service::CommandLibraryService;
 use crate::application::macro_bar_service::MacroBarService;
 use crate::application::saved_places_service::SavedPlacesService;
-use crate::application::ports::{Clipboard, FolderContextMenu, WebBrowser};
+use crate::application::ports::{Clipboard, FolderContextMenu, ProgramShortcuts, WebBrowser};
 use crate::application::ssh_settings::SshSettings;
 use crate::application::terminal_tabs::TerminalTabs;
 use crate::application::update_service::UpdateService;
+use crate::domain::program_shortcut::ShortcutPlace;
 use crate::domain::shell_profile::ShellProfile;
 use crate::domain::saved_places::{ssh_command_line, PlaceId, PlaceTarget};
 use crate::domain::startup::{NewTabPlan, PlannedFolder};
@@ -85,7 +86,6 @@ use updates::Updates;
 
 const WINDOW_ICON_SIZE: u32 = 64;
 
-/// Icono de la ventana en la barra de tareas.
 /// Tipos de letra y colores de la aplicación. Se ponen al crear la ventana,
 /// antes de dibujar nada (también la pantalla de contraseña de la portable).
 pub fn prepare_look(egui_context: &egui::Context) {
@@ -93,6 +93,12 @@ pub fn prepare_look(egui_context: &egui::Context) {
     theme::apply_material_theme(egui_context);
 }
 
+/// Píxeles RGBA del icono, para los accesos directos que lo necesitan aparte.
+pub fn icon_rgba(size: u32) -> Vec<u8> {
+    app_icon::app_icon_rgba(size)
+}
+
+/// Icono de la ventana en la barra de tareas.
 pub fn window_icon() -> IconData {
     IconData { rgba: app_icon::app_icon_rgba(WINDOW_ICON_SIZE), width: WINDOW_ICON_SIZE, height: WINDOW_ICON_SIZE }
 }
@@ -117,6 +123,10 @@ pub struct ConsoleApp {
     folder_context_menu: Option<Box<dyn FolderContextMenu>>,
     /// Si está puesto, para no preguntar al sistema en cada fotograma.
     folder_context_menu_is_enabled: bool,
+    /// Accesos directos en el menú Inicio y el escritorio. `None` si no se pueden poner.
+    program_shortcuts: Option<Box<dyn ProgramShortcuts>>,
+    /// Cuáles hay puestos, mirado al abrir los ajustes y al cambiarlos.
+    enabled_program_shortcuts: Vec<(ShortcutPlace, bool)>,
     /// La carpeta elegida al abrir la app, si se preguntó: vale para las
     /// pestañas nuevas de esta vez.
     folder_chosen_at_start: Option<String>,
@@ -170,6 +180,7 @@ impl ConsoleApp {
         clipboard: Box<dyn Clipboard>,
         web_browser: Box<dyn WebBrowser>,
         folder_context_menu: Option<Box<dyn FolderContextMenu>>,
+        program_shortcuts: Option<Box<dyn ProgramShortcuts>>,
         shell_profiles: Vec<ShellProfile>,
         update_service: Option<UpdateService>,
         system_language: String,
@@ -191,6 +202,8 @@ impl ConsoleApp {
             shell_profiles,
             folder_context_menu,
             folder_context_menu_is_enabled,
+            program_shortcuts,
+            enabled_program_shortcuts: Vec::new(),
             folder_chosen_at_start: None,
             new_tab_dialog: None,
             folders_waiting: VecDeque::new(),

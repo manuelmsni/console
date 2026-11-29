@@ -1,5 +1,5 @@
 //! Pestaña "General" de los ajustes: el idioma, las pestañas nuevas (terminal,
-//! carpeta y "Abrir Console aquí"), el guardado de las pestañas y las
+//! carpeta y "Abrir Console aquí"), los accesos directos, el guardado de las pestañas y las
 //! actualizaciones.
 
 use std::path::Path;
@@ -7,12 +7,13 @@ use std::path::Path;
 use eframe::egui::{Align, Checkbox, ComboBox, DragValue, Layout, RichText, Ui};
 
 use super::folder_picker::pick_folder;
-use super::material_widgets::text_button;
+use super::material_widgets::{switch, text_button};
 use super::settings_window::{card, section_header};
 use super::theme::palette;
 use super::ConsoleApp;
 use crate::application::terminal_tabs::AutosavePolicy;
 use crate::domain::app_settings::{AppSettings, AutosaveSettings, ShortcutAction, UpdateSettings};
+use crate::domain::program_shortcut::ShortcutPlace;
 use crate::domain::shell_profile::ShellProfile;
 use crate::domain::startup::{FolderChoice, ShellChoice, StartSettings};
 use crate::domain::updates::Version;
@@ -26,6 +27,7 @@ pub(super) enum GeneralAction {
     CheckForUpdatesNow,
     SetStartSettings(StartSettings),
     SetFolderContextMenu(bool),
+    SetProgramShortcut(ShortcutPlace, bool),
 }
 
 /// Lo que la sección de pestañas nuevas necesita saber.
@@ -46,6 +48,7 @@ pub(super) fn show_general_tab(
     ui: &mut Ui,
     settings: &AppSettings,
     new_tabs: &NewTabsOverview,
+    shortcuts: &[(ShortcutPlace, bool)],
     updates: &UpdatesOverview,
 ) -> Vec<GeneralAction> {
     let mut actions = Vec::new();
@@ -53,10 +56,32 @@ pub(super) fn show_general_tab(
     ui.add_space(20.0);
     show_new_tabs_section(ui, settings, new_tabs, &mut actions);
     ui.add_space(20.0);
+    if !shortcuts.is_empty() {
+        show_shortcuts_section(ui, shortcuts, &mut actions);
+        ui.add_space(20.0);
+    }
     show_saving_section(ui, settings, &mut actions);
     ui.add_space(20.0);
     show_updates_section(ui, settings, updates, &mut actions);
     actions
+}
+
+/// Un interruptor por sitio, encendido si allí hay un acceso directo a este programa.
+fn show_shortcuts_section(ui: &mut Ui, shortcuts: &[(ShortcutPlace, bool)], actions: &mut Vec<GeneralAction>) {
+    section_header(ui, &tr("settings.general.program_shortcuts"), |_| {});
+    card(ui, |ui| {
+        for &(place, is_enabled) in shortcuts {
+            let label = match place {
+                ShortcutPlace::ApplicationsMenu => tr("settings.general.shortcut_applications_menu"),
+                ShortcutPlace::Desktop => tr("settings.general.shortcut_desktop"),
+            };
+            let mut wants_shortcut = is_enabled;
+            if switch(ui, &mut wants_shortcut, &label).changed() {
+                actions.push(GeneralAction::SetProgramShortcut(place, wants_shortcut));
+            }
+        }
+        ui.label(RichText::new(tr("settings.general.program_shortcuts_explanation")).small().color(palette::ON_SURFACE_VARIANT));
+    });
 }
 
 fn show_updates_section(ui: &mut Ui, settings: &AppSettings, updates: &UpdatesOverview, actions: &mut Vec<GeneralAction>) {
@@ -291,8 +316,25 @@ impl ConsoleApp {
                     }
                 }
                 GeneralAction::SetFolderContextMenu(enabled) => self.set_folder_context_menu(enabled),
+                GeneralAction::SetProgramShortcut(place, enabled) => self.set_program_shortcut(place, enabled),
             }
         }
+    }
+
+    fn set_program_shortcut(&mut self, place: ShortcutPlace, enabled: bool) {
+        let Some(shortcuts) = &self.program_shortcuts else { return };
+        let result = if enabled { shortcuts.enable(place) } else { shortcuts.disable(place) };
+        self.refresh_program_shortcuts();
+        if let Err(error) = result {
+            self.show_status(error);
+        }
+    }
+
+    /// Pregunta al sistema qué accesos directos hay (se pueden borrar desde fuera).
+    pub(super) fn refresh_program_shortcuts(&mut self) {
+        self.enabled_program_shortcuts = self.program_shortcuts.as_ref().map_or_else(Vec::new, |shortcuts| {
+            ShortcutPlace::ALL.map(|place| (place, shortcuts.is_enabled(place))).to_vec()
+        });
     }
 
     fn set_folder_context_menu(&mut self, enabled: bool) {

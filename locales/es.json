@@ -163,6 +163,12 @@
   "settings.general.folder_context_menu": "Añadir «Abrir Console aquí» al hacer clic derecho en una carpeta del Explorador",
   "settings.general.folder_context_menu_explanation": "Abre Console en esa carpeta. Si ya está abierta, añade una pestaña allí, con la terminal elegida arriba (o preguntando). En Windows 11 está en «Mostrar más opciones».",
 
+  "settings.general.program_shortcuts": "Menú Inicio y escritorio",
+  "settings.general.shortcut_applications_menu": "Acceso directo en el menú Inicio",
+  "settings.general.shortcut_desktop": "Acceso directo en el escritorio",
+  "settings.general.program_shortcuts_explanation": "Abren este programa desde donde está ahora: si lo mueves, vuelve a activarlos. Solo para tu usuario.",
+  "program_shortcut.error": "No se pudo cambiar el acceso directo: {error}",
+
   "explorer_menu.open_here": "Abrir Console aquí",
   "explorer_menu.open_here_portable": "Abrir Console (portable) aquí",
   "explorer_menu.error": "No se pudo cambiar el menú del Explorador: {error}",

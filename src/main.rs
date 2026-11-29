@@ -13,7 +13,7 @@ use std::sync::Arc;
 use eframe::egui;
 
 use adapters::data_folder::{rename_files_of_older_versions, DataFolder};
-use adapters::egui_ui::{prepare_look, window_icon, ConsoleApp, DesktopIntegration};
+use adapters::egui_ui::{icon_rgba, prepare_look, window_icon, ConsoleApp, DesktopIntegration};
 use adapters::encrypted_tab_journal_store::EncryptedTabJournalStore;
 use adapters::json_app_settings_store::JsonAppSettingsStore;
 use adapters::json_command_library_store::JsonCommandLibraryStore;
@@ -23,7 +23,7 @@ use adapters::json_ssh_server_store::JsonSshServerStore;
 use adapters::github_releases::GitHubReleases;
 use adapters::platform::{
     available_shell_profiles, claim_single_instance, prepare_terminal_host, system_display_language, wait_for_process_to_exit,
-    InstanceStartup, LaunchRequests, SystemClock, SystemCommandRunner, SystemFolderContextMenu, SystemSshTools, SystemWebBrowser,
+    InstanceStartup, LaunchRequests, SystemClock, SystemCommandRunner, SystemFolderContextMenu, SystemProgramShortcuts, SystemSshTools, SystemWebBrowser,
     OPERATING_SYSTEM,
 };
 use adapters::self_replacing_program::{SelfReplacingProgram, AFTER_UPDATE_ARGUMENT};
@@ -240,6 +240,8 @@ fn build_console_app(egui_context: egui::Context, desktop: DesktopIntegration, s
         Box::new(SystemClipboard),
         Box::new(SystemWebBrowser),
         SystemFolderContextMenu::for_this_program().map(|menu| Box::new(menu) as Box<dyn application::ports::FolderContextMenu>),
+        SystemProgramShortcuts::for_this_program(icon_rgba)
+            .map(|shortcuts| Box::new(shortcuts) as Box<dyn application::ports::ProgramShortcuts>),
         available_shell_profiles(),
         update_service(),
         system_language,

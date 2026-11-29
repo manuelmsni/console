@@ -163,6 +163,12 @@
   "settings.general.folder_context_menu": "Ajouter « Ouvrir Console ici » au clic droit sur un dossier dans l’Explorateur",
   "settings.general.folder_context_menu_explanation": "Ouvre Console dans ce dossier. S’il est déjà ouvert, ajoute un onglet à cet endroit, avec le terminal choisi ci-dessus (ou en demandant). Sous Windows 11, c’est dans « Afficher plus d’options ».",
 
+  "settings.general.program_shortcuts": "Menu Démarrer et bureau",
+  "settings.general.shortcut_applications_menu": "Raccourci dans le menu Démarrer",
+  "settings.general.shortcut_desktop": "Raccourci sur le bureau",
+  "settings.general.program_shortcuts_explanation": "Ils ouvrent ce programme là où il se trouve : si vous le déplacez, réactivez-les. Uniquement pour votre utilisateur.",
+  "program_shortcut.error": "Impossible de modifier le raccourci : {error}",
+
   "explorer_menu.open_here": "Ouvrir Console ici",
   "explorer_menu.open_here_portable": "Ouvrir Console (portable) ici",
   "explorer_menu.error": "Impossible de modifier le menu de l’Explorateur : {error}",

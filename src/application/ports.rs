@@ -1,6 +1,7 @@
 //! Puertos: lo que la aplicación necesita del exterior, sin decir cómo se hace.
 //! Las implementaciones concretas viven en `adapters`.
 
+use crate::domain::program_shortcut::ShortcutPlace;
 use crate::domain::app_settings::AppSettings;
 use crate::domain::command_library::CommandLibrary;
 use crate::domain::history_scrollbar::HistoryView;
@@ -143,6 +144,16 @@ pub trait FolderContextMenu {
     /// `label`: el texto del menú, en el idioma de la app.
     fn enable(&self, label: &str) -> Result<(), String>;
     fn disable(&self) -> Result<(), String>;
+}
+
+/// Los accesos directos a este programa. Como con el menú del Explorador, lo
+/// que hay en el sistema es lo que vale: no se guarda en los ajustes.
+pub trait ProgramShortcuts {
+    /// Si hay uno en ese sitio y abre este mismo programa.
+    fn is_enabled(&self, place: ShortcutPlace) -> bool;
+    fn enable(&self, place: ShortcutPlace) -> Result<(), String>;
+    /// No borra un acceso directo que abra otro programa.
+    fn disable(&self, place: ShortcutPlace) -> Result<(), String>;
 }
 
 /// La hora del sistema.

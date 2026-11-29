@@ -97,11 +97,18 @@ impl ConsoleApp {
             wants_history_picker = keyboard.wants_history_picker;
         }
 
+        let mut context_menu_was_used = false;
         response.context_menu(|ui| {
-            if let Some(message) = show_terminal_context_menu(ui, session, clipboard) {
-                status = Some(message);
-            }
+            let menu = show_terminal_context_menu(ui, session, clipboard);
+            context_menu_was_used |= menu.was_used;
+            status = menu.status.or(status.take());
         });
+        // Al pulsar en el menú, la terminal pierde el foco: se le devuelve para
+        // poder seguir escribiendo sin tener que hacer clic en ella.
+        if context_menu_was_used {
+            self.terminal_should_take_focus = true;
+            ui.ctx().request_repaint();
+        }
 
         let screen = session.screen_snapshot();
         let link_under_pointer = web_link_under_pointer_with_ctrl(ui, &response, &grid, &screen);
@@ -322,24 +329,33 @@ fn forward_keyboard_to_terminal(
     outcome
 }
 
-fn show_terminal_context_menu(ui: &mut Ui, session: &mut TerminalSession, clipboard: &mut dyn Clipboard) -> Option<String> {
-    let mut status = None;
+#[derive(Default)]
+struct ContextMenuOutcome {
+    /// Se ha pulsado una de sus opciones.
+    was_used: bool,
+    status: Option<String>,
+}
+
+fn show_terminal_context_menu(ui: &mut Ui, session: &mut TerminalSession, clipboard: &mut dyn Clipboard) -> ContextMenuOutcome {
+    let mut outcome = ContextMenuOutcome::default();
     let selected_text = session.selected_text();
 
     if let Some(text) = &selected_text {
         if menu_row(ui, ICON_CONTENT_COPY, &tr("common.copy")).clicked() {
-            status = Some(copy_text(clipboard, text));
+            outcome.status = Some(copy_text(clipboard, text));
+            outcome.was_used = true;
             ui.close_menu();
         }
     }
     if menu_row(ui, ICON_CONTENT_PASTE, &tr("terminal.paste")).clicked() {
         match clipboard.read_text() {
             Ok(text) => session.paste_text(&text),
-            Err(error) => status = Some(error),
+            Err(error) => outcome.status = Some(error),
         }
+        outcome.was_used = true;
         ui.close_menu();
     }
-    status
+    outcome
 }
 
 fn copy_text(clipboard: &mut dyn Clipboard, text: &str) -> String {

@@ -8,7 +8,7 @@ use eframe::egui::text::{CCursor, CCursorRange, LayoutJob, TextWrapping};
 use eframe::egui::text_edit::TextEditState;
 use eframe::egui::{
     pos2, vec2, Align, Align2, Button, Color32, Context, FontId, Galley, Id, Key, LayerId, Layout, Margin, Order,
-    Painter, Pos2, Rect, Response, RichText, Rounding, Sense, Shape, Stroke, TextEdit, Ui, UiBuilder,
+    Painter, Pos2, Rect, Response, RichText, Rounding, Sense, Shape, Stroke, TextEdit, Ui, UiBuilder, WidgetInfo, WidgetType,
 };
 use egui_material_icons::icons::{
     ICON_CHEVRON_RIGHT, ICON_CLOSE, ICON_DELETE, ICON_EXPAND_MORE, ICON_LIBRARY_ADD, ICON_PLAY_ARROW, ICON_SYNC,
@@ -501,4 +501,40 @@ pub fn text_button(ui: &mut Ui, label: &str) -> Response {
             .rounding(Rounding::same(20.0))
             .min_size(vec2(96.0, 40.0)),
     )
+}
+
+/// Interruptor de Material 3 con su texto al lado; pulsar cualquiera de los dos
+/// lo cambia.
+pub fn switch(ui: &mut Ui, is_on: &mut bool, label: &str) -> Response {
+    const TRACK_WIDTH: f32 = 44.0;
+    const TRACK_HEIGHT: f32 = 24.0;
+    const GAP: f32 = 12.0;
+    let galley = ui.painter().layout_no_wrap(label.to_owned(), FontId::proportional(LABEL_FONT_SIZE), palette::ON_SURFACE);
+    let size = vec2(TRACK_WIDTH + GAP + galley.size().x, ui.spacing().interact_size.y);
+    let (rect, mut response) = ui.allocate_exact_size(size, Sense::click());
+    if response.clicked() {
+        *is_on = !*is_on;
+        response.mark_changed();
+    }
+    response.widget_info(|| WidgetInfo::selected(WidgetType::Checkbox, ui.is_enabled(), *is_on, label));
+
+    // De 0 (apagado) a 1 (encendido), para que el botón se deslice.
+    let position = ui.ctx().animate_bool(response.id, *is_on);
+    let track = Rect::from_min_size(pos2(rect.left(), rect.center().y - TRACK_HEIGHT / 2.0), vec2(TRACK_WIDTH, TRACK_HEIGHT));
+    let radius = TRACK_HEIGHT / 2.0;
+    let center = pos2(track.left() + radius + position * (TRACK_WIDTH - TRACK_HEIGHT), track.center().y);
+    let (fill, outline, thumb, thumb_radius) = if *is_on {
+        (palette::PRIMARY, palette::PRIMARY, palette::ON_PRIMARY, 9.0)
+    } else {
+        (palette::SURFACE_CONTAINER_HIGHEST, palette::OUTLINE, palette::OUTLINE, 7.0)
+    };
+    let painter = ui.painter();
+    painter.rect(track, Rounding::same(radius), fill, Stroke::new(2.0_f32, outline));
+    if response.hovered() {
+        painter.circle_filled(center, 16.0, state_layer(response.is_pointer_button_down_on()));
+    }
+    painter.circle_filled(center, thumb_radius, thumb);
+    let text_position = pos2(track.right() + GAP, rect.center().y - galley.size().y / 2.0);
+    painter.galley(text_position, galley, palette::ON_SURFACE);
+    response
 }

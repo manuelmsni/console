@@ -163,6 +163,12 @@
   "settings.general.folder_context_menu": "Add “Open Console here” when right-clicking a folder in Explorer",
   "settings.general.folder_context_menu_explanation": "Opens Console in that folder. If it is already open, it adds a tab there, with the terminal chosen above (or asking). On Windows 11 it is under “Show more options”.",
 
+  "settings.general.program_shortcuts": "Start menu and desktop",
+  "settings.general.shortcut_applications_menu": "Shortcut in the Start menu",
+  "settings.general.shortcut_desktop": "Shortcut on the desktop",
+  "settings.general.program_shortcuts_explanation": "They open this program from where it is now: if you move it, turn them on again. Only for your user.",
+  "program_shortcut.error": "Could not change the shortcut: {error}",
+
   "explorer_menu.open_here": "Open Console here",
   "explorer_menu.open_here_portable": "Open Console (portable) here",
   "explorer_menu.error": "Could not change the Explorer menu: {error}",

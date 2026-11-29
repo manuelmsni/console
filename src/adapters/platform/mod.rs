@@ -11,6 +11,7 @@
 //! | `SystemUserCipher`                          | Cifrar los ficheros con la cuenta del usuario (sin contraseña). |
 //! | `claim_single_instance(scope, folder)`, `InstanceStartup`, `LaunchRequests` | Una sola consola abierta a la vez (por `scope`); lanzarla otra vez la muestra o le hace abrir una pestaña en `folder`. |
 //! | `SystemFolderContextMenu`                   | "Abrir Console aquí" en el menú de las carpetas (puerto `FolderContextMenu`). |
+//! | `SystemProgramShortcuts`                    | Accesos directos en el menú de aplicaciones y el escritorio (puerto `ProgramShortcuts`). |
 //! | `SystemSshTools`                            | Claves, agente y conexiones SSH (puerto `SshTools`).         |
 //! | `MainWindow`                                | Esconder y volver a mostrar la ventana (bandeja del sistema). |
 //! | `available_shell_profiles()`                | Terminales que se pueden abrir; la primera es la principal.  |
@@ -25,6 +26,12 @@
 mod windows;
 #[cfg(windows)]
 pub use self::windows::*;
+
+// Lo de Linux que ya está escrito: aún no se compila para Linux (falta el
+// resto de la tabla), pero se prueba con los demás tests.
+#[cfg(all(test, windows))]
+#[path = "linux/program_shortcuts.rs"]
+mod linux_program_shortcuts;
 
 #[cfg(not(windows))]
 compile_error!(
