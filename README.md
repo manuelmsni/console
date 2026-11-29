@@ -51,6 +51,10 @@ of it yet: see [Linux](#linux).
   (PowerShell, Claude Code...). It can be turned off or changed in Settings → Shortcuts.
 - **Shortcuts to the app** (Settings → General): one switch for the Start menu and another for
   the desktop.
+- **Backup in Google Drive** (Settings → Backup): commands, macros, places, SSH servers and
+  settings go to a hidden folder of your Google Drive that only this app can use (it cannot see
+  your other files), protected by your Google account. Restore them on
+  any other computer, Windows or Linux. Tabs and SSH keys are not included.
 - **Languages**: English, Spanish and French, following Windows by default.
 - **Updates**: when a new version is published, a small button appears next to the window
   controls. Nothing is downloaded until you accept; the download is checked against its
@@ -101,6 +105,7 @@ password you choose the first time you open it.
 | `tabs\index.json` | Saved tabs and their order |
 | `tabs\<id>.journal` | What happened in each saved tab (compacted above 4 MB) |
 | `key.json` | Portable only: salt and parameters to check the password |
+| `google_drive.json` | Only if Google Drive is connected: the permission to use the app's folder in it (not included in backups) |
 
 SSH keys stay in `%USERPROFILE%\.ssh`, where the system's `ssh` looks for them.
 
@@ -119,6 +124,14 @@ everyone.
   which makes guessing passwords slow and expensive.
 - Each file is encrypted with **XChaCha20-Poly1305**, which also detects any tampering.
 - The password is never stored. If you forget it, the data cannot be recovered.
+
+### Backups in Google Drive
+
+They are protected by your Google account, not by a password of their own. The file is
+`console-settings.backup`, in the app's hidden folder of your Drive (`appDataFolder`); Google
+Drive → Settings → Manage apps shows its size and lets you delete it. Builds made from source
+only offer it when built with a Google client ID (`CONSOLE_GOOGLE_CLIENT_ID` and
+`CONSOLE_GOOGLE_CLIENT_SECRET`).
 
 ## Linux
 

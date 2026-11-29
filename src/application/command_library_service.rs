@@ -20,6 +20,12 @@ impl CommandLibraryService {
         (Self { library, store }, warning)
     }
 
+    /// Vuelve a leer lo guardado (tras restaurar una copia). Si no se puede, sigue lo de ahora.
+    pub fn reload(&mut self) -> Result<(), String> {
+        self.library = self.store.load_library()?.unwrap_or_else(example_library);
+        Ok(())
+    }
+
     pub fn library(&self) -> &CommandLibrary {
         &self.library
     }

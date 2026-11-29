@@ -337,7 +337,7 @@ impl ConsoleApp {
         });
     }
 
-    fn set_folder_context_menu(&mut self, enabled: bool) {
+    pub(super) fn set_folder_context_menu(&mut self, enabled: bool) {
         let Some(menu) = &self.folder_context_menu else { return };
         let result = if enabled { menu.enable(&folder_context_menu_label()) } else { menu.disable() };
         self.folder_context_menu_is_enabled = menu.is_enabled();

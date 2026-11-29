@@ -78,7 +78,14 @@ jobs:
       - name: Tests
         run: cargo test --locked ${{ matrix.features }}
 
+      # El identificador de la app en Google (copia en Google Drive) va en los
+      # secretos del repositorio: en un programa de escritorio no es secreto de
+      # verdad, pero así no está en el código público. Sin ellos, la app no
+      # ofrece la copia.
       - name: Compilar
+        env:
+          CONSOLE_GOOGLE_CLIENT_ID: ${{ secrets.CONSOLE_GOOGLE_CLIENT_ID }}
+          CONSOLE_GOOGLE_CLIENT_SECRET: ${{ secrets.CONSOLE_GOOGLE_CLIENT_SECRET }}
         run: cargo build --release --locked ${{ matrix.features }}
 
       - name: Preparar el fichero

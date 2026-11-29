@@ -64,6 +64,12 @@ impl SshSettings {
         (settings, warning.or(key_warning))
     }
 
+    /// Vuelve a leer la lista de servidores (tras restaurar una copia). Si no se puede, sigue la de ahora.
+    pub fn reload_servers(&mut self) -> Result<(), String> {
+        self.servers = self.server_store.load_servers()?;
+        Ok(())
+    }
+
     pub fn keys(&self) -> &[SshKeyInfo] {
         &self.keys
     }

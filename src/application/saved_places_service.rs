@@ -17,6 +17,12 @@ impl SavedPlacesService {
         (Self { places, store }, warning)
     }
 
+    /// Vuelve a leer lo guardado (tras restaurar una copia). Si no se puede, sigue lo de ahora.
+    pub fn reload(&mut self) -> Result<(), String> {
+        self.places = self.store.load_places()?.unwrap_or_default();
+        Ok(())
+    }
+
     pub fn places(&self) -> &SavedPlaces {
         &self.places
     }

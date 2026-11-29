@@ -19,6 +19,7 @@
 //! (`confirmation_dialog`). Los atajos de teclado están en `shortcuts`.
 
 mod app_icon;
+mod backup_tab;
 mod colors;
 mod confirmation_dialog;
 mod dialog_backdrop;
@@ -65,6 +66,7 @@ use crate::application::app_settings_service::AppSettingsService;
 use crate::application::command_library_service::CommandLibraryService;
 use crate::application::macro_bar_service::MacroBarService;
 use crate::application::saved_places_service::SavedPlacesService;
+use crate::application::settings_backup_service::SettingsBackupService;
 use crate::application::ports::{Clipboard, FolderContextMenu, ProgramShortcuts, WebBrowser};
 use crate::application::ssh_settings::SshSettings;
 use crate::application::terminal_tabs::TerminalTabs;
@@ -74,6 +76,7 @@ use crate::domain::shell_profile::ShellProfile;
 use crate::domain::saved_places::{ssh_command_line, PlaceId, PlaceTarget};
 use crate::domain::startup::{NewTabPlan, PlannedFolder};
 use crate::i18n::{tr, tr_args};
+use backup_tab::CloudBackup;
 use confirmation_dialog::Confirmation;
 use history_picker::HistoryPicker;
 use library_dialog::LibraryDialog;
@@ -167,6 +170,8 @@ pub struct ConsoleApp {
     unapplied_scroll_lines: f32,
     terminal_scrollbar: TerminalScrollbar,
     updates: Updates,
+    /// La copia de la configuración en Google Drive. `None` si este programa no la trae.
+    cloud_backup: Option<CloudBackup>,
 }
 
 impl ConsoleApp {
@@ -185,6 +190,7 @@ impl ConsoleApp {
         program_shortcuts: Option<Box<dyn ProgramShortcuts>>,
         shell_profiles: Vec<ShellProfile>,
         update_service: Option<UpdateService>,
+        settings_backup: Option<SettingsBackupService>,
         system_language: String,
         startup_warning: Option<String>,
     ) -> Self {
@@ -229,6 +235,7 @@ impl ConsoleApp {
             unapplied_scroll_lines: 0.0,
             terminal_scrollbar: TerminalScrollbar::default(),
             updates: Updates::new(update_service),
+            cloud_backup: settings_backup.map(CloudBackup::new),
         };
         app.reopen_previous_tabs_or_open_a_new_one();
         app
@@ -442,6 +449,7 @@ impl eframe::App for ConsoleApp {
 
         self.open_next_folder_waiting();
         self.keep_updates_going(egui_context);
+        self.keep_cloud_backup_going();
         self.type_pending_command_when_due(egui_context);
         self.handle_history_picker_keys(egui_context);
         self.handle_window_shortcuts(egui_context);

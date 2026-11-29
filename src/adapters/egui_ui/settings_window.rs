@@ -2,8 +2,9 @@
 //! un valor más en `SettingsTab` y su módulo con lo que se dibuja dentro.
 
 use eframe::egui::{self, Align, Align2, Frame, Key, Layout, Margin, RichText, Rounding, ScrollArea, Ui};
-use egui_material_icons::icons::{ICON_BOOKMARKS, ICON_CLOSE, ICON_KEYBOARD, ICON_SETTINGS, ICON_VPN_KEY};
+use egui_material_icons::icons::{ICON_BOOKMARKS, ICON_CLOSE, ICON_CLOUD_UPLOAD, ICON_KEYBOARD, ICON_SETTINGS, ICON_VPN_KEY};
 
+use super::backup_tab::{show_backup_tab, BackupAction};
 use super::dialog_backdrop::{backdrop_was_clicked, keep_dialog_on_top};
 use super::general_tab::{show_general_tab, GeneralAction, NewTabsOverview, UpdatesOverview};
 use super::material_widgets::{icon_button, section_tab};
@@ -23,10 +24,13 @@ enum SettingsTab {
     Places,
     Shortcuts,
     SshKeys,
+    /// Solo si este programa trae la copia en Google Drive.
+    Backup,
 }
 
 impl SettingsTab {
-    const ALL: [SettingsTab; 4] = [SettingsTab::General, SettingsTab::Places, SettingsTab::Shortcuts, SettingsTab::SshKeys];
+    const ALL: [SettingsTab; 5] =
+        [SettingsTab::General, SettingsTab::Places, SettingsTab::Shortcuts, SettingsTab::SshKeys, SettingsTab::Backup];
 
     fn icon(self) -> &'static str {
         match self {
@@ -34,6 +38,7 @@ impl SettingsTab {
             SettingsTab::Places => ICON_BOOKMARKS,
             SettingsTab::Shortcuts => ICON_KEYBOARD,
             SettingsTab::SshKeys => ICON_VPN_KEY,
+            SettingsTab::Backup => ICON_CLOUD_UPLOAD,
         }
     }
 
@@ -43,6 +48,7 @@ impl SettingsTab {
             SettingsTab::Places => tr("settings.tab.places"),
             SettingsTab::Shortcuts => tr("settings.tab.shortcuts"),
             SettingsTab::SshKeys => tr("settings.tab.ssh_keys"),
+            SettingsTab::Backup => tr("settings.tab.backup"),
         }
     }
 }
@@ -53,6 +59,7 @@ enum TabActions {
     Places(Vec<PlacesAction>),
     Shortcuts(Vec<ShortcutsAction>),
     SshKeys(Vec<SshKeysAction>),
+    Backup(Vec<BackupAction>),
 }
 
 pub(super) struct SettingsWindow {
@@ -121,7 +128,8 @@ impl ConsoleApp {
                 });
                 ui.add_space(8.0);
                 ui.horizontal(|ui| {
-                    for tab in SettingsTab::ALL {
+                    let has_backup = self.cloud_backup.is_some();
+                    for tab in SettingsTab::ALL.into_iter().filter(|&tab| tab != SettingsTab::Backup || has_backup) {
                         if section_tab(ui, tab.icon(), &tab.title(), tab == active_tab).clicked() {
                             active_tab = tab;
                         }
@@ -161,6 +169,10 @@ impl ConsoleApp {
                         }
                         SettingsTab::Shortcuts => TabActions::Shortcuts(settings.shortcuts.show(ui, self.app_settings.settings())),
                         SettingsTab::SshKeys => TabActions::SshKeys(settings.ssh_keys.show(ui, &self.ssh_settings)),
+                        SettingsTab::Backup => match &mut self.cloud_backup {
+                            Some(backup) => TabActions::Backup(show_backup_tab(ui, backup)),
+                            None => TabActions::Backup(Vec::new()),
+                        },
                     });
                 });
             });
@@ -175,6 +187,7 @@ impl ConsoleApp {
             Some(TabActions::Places(actions)) => self.apply_places_actions(actions),
             Some(TabActions::Shortcuts(actions)) => self.apply_shortcuts_actions(actions),
             Some(TabActions::SshKeys(actions)) => self.apply_ssh_keys_actions(actions, egui_context),
+            Some(TabActions::Backup(actions)) => self.apply_backup_actions(actions),
             None => {}
         }
         if close_requested {

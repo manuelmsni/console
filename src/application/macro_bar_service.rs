@@ -22,6 +22,12 @@ impl MacroBarService {
         (Self { bar, store, runner }, warning)
     }
 
+    /// Vuelve a leer lo guardado (tras restaurar una copia). Si no se puede, sigue lo de ahora.
+    pub fn reload(&mut self) -> Result<(), String> {
+        self.bar = self.store.load_macro_bar()?.unwrap_or_else(example_bar);
+        Ok(())
+    }
+
     pub fn bar(&self) -> &MacroBar {
         &self.bar
     }

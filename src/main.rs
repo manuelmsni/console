@@ -13,6 +13,8 @@ use std::sync::Arc;
 use eframe::egui;
 
 use adapters::data_folder::{rename_files_of_older_versions, DataFolder};
+use adapters::data_folder_settings_files::DataFolderSettingsFiles;
+use adapters::google_drive_backup::{GoogleClient, GoogleDriveBackup};
 use adapters::egui_ui::{icon_rgba, prepare_look, window_icon, ConsoleApp, DesktopIntegration};
 use adapters::encrypted_tab_journal_store::EncryptedTabJournalStore;
 use adapters::json_app_settings_store::JsonAppSettingsStore;
@@ -34,6 +36,7 @@ use application::app_settings_service::AppSettingsService;
 use application::command_library_service::CommandLibraryService;
 use application::macro_bar_service::MacroBarService;
 use application::saved_places_service::SavedPlacesService;
+use application::settings_backup_service::SettingsBackupService;
 use application::ssh_settings::SshSettings;
 use application::terminal_tabs::{AutosavePolicy, TerminalTabs};
 use application::update_service::UpdateService;
@@ -204,6 +207,19 @@ fn update_service() -> Option<UpdateService> {
     Some(service)
 }
 
+/// La copia de la configuración en Google Drive, si este programa se compiló
+/// con el identificador de la app en Google (`GoogleClient::from_build`).
+fn settings_backup_service(data: &DataFolder) -> Option<SettingsBackupService> {
+    let app_version = env!("CARGO_PKG_VERSION");
+    let drive = GoogleDriveBackup::new(GoogleClient::from_build()?, data, Arc::new(SystemWebBrowser), app_version);
+    Some(SettingsBackupService::new(
+        Arc::new(drive),
+        Arc::new(DataFolderSettingsFiles::in_folder(data)),
+        Arc::new(SystemClock),
+        app_version,
+    ))
+}
+
 fn window_options() -> eframe::NativeOptions {
     eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
@@ -279,6 +295,7 @@ fn build_console_app(egui_context: egui::Context, desktop: DesktopIntegration, s
             .map(|shortcuts| Box::new(shortcuts) as Box<dyn application::ports::ProgramShortcuts>),
         available_shell_profiles(),
         update_service(),
+        settings_backup_service(&data),
         system_language,
         startup_warning.or(settings_warning).or(macro_warning).or(places_warning).or(ssh_warning),
     )

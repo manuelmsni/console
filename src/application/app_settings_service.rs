@@ -18,6 +18,12 @@ impl AppSettingsService {
         (Self { settings, store }, warning)
     }
 
+    /// Vuelve a leer lo guardado (tras restaurar una copia). Si no se puede, sigue lo de ahora.
+    pub fn reload(&mut self) -> Result<(), String> {
+        self.settings = self.store.load_settings()?.unwrap_or_default();
+        Ok(())
+    }
+
     pub fn settings(&self) -> &AppSettings {
         &self.settings
     }

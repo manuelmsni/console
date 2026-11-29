@@ -1,6 +1,8 @@
 //! Puertos: lo que la aplicación necesita del exterior, sin decir cómo se hace.
 //! Las implementaciones concretas viven en `adapters`.
 
+use std::sync::atomic::AtomicBool;
+
 use crate::domain::program_shortcut::ShortcutPlace;
 use crate::domain::app_settings::AppSettings;
 use crate::domain::command_library::CommandLibrary;
@@ -188,4 +190,45 @@ pub trait ProgramInstaller: Send + Sync {
     fn start_new_program(&self) -> Result<(), String>;
     /// Borra lo que haya quedado de la versión anterior.
     fn clean_up_previous_program(&self);
+}
+
+/// Cuenta de la nube conectada para las copias de seguridad.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct CloudAccount {
+    /// Para mostrar con qué cuenta se está; `None` si no se pudo saber.
+    pub email: Option<String>,
+}
+
+/// Lo que se sabe de la copia guardada en la nube sin descargarla.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct CloudBackupInfo {
+    /// Cuándo se hizo, ya escrito para mostrarlo (hora del equipo que la hizo).
+    pub created: String,
+    pub app_version: String,
+}
+
+/// Dónde se guarda la copia de seguridad de la configuración (la carpeta
+/// oculta de la app en Google Drive). Todo va por internet y tarda: no llamar
+/// desde el hilo de la ventana, salvo `account`, que no sale del equipo.
+pub trait CloudBackupStorage: Send + Sync {
+    /// La cuenta conectada; `None` si no hay ninguna.
+    fn account(&self) -> Option<CloudAccount>;
+    /// Pide permiso al usuario en el navegador y espera a que conteste (o a
+    /// que `cancelled` pase a `true`).
+    fn connect(&self, cancelled: &AtomicBool) -> Result<CloudAccount, String>;
+    /// Retira el permiso y olvida la cuenta. La copia que haya sigue en la nube.
+    fn disconnect(&self) -> Result<(), String>;
+    fn latest_backup(&self) -> Result<Option<CloudBackupInfo>, String>;
+    /// Sustituye la copia que hubiera.
+    fn upload(&self, contents: &[u8], info: &CloudBackupInfo) -> Result<(), String>;
+    /// `Ok(None)` si todavía no hay ninguna copia.
+    fn download(&self) -> Result<Option<Vec<u8>>, String>;
+}
+
+/// Los ficheros de la configuración tal cual se guardan (ya descifrados).
+pub trait SettingsFiles: Send + Sync {
+    /// `Ok(None)` si el fichero no existe.
+    fn read(&self, name: &str) -> Result<Option<String>, String>;
+    /// `None`: borrarlo (la app usará lo de serie).
+    fn write(&self, name: &str, contents: Option<&str>) -> Result<(), String>;
 }
