@@ -316,6 +316,7 @@
 
   "encryption.error.encrypt": "Windows no pudo cifrar la configuración.",
   "encryption.error.encrypt_with_password": "No se pudieron cifrar los datos.",
+  "encryption.error.not_available": "En Linux todavía no hay almacenamiento cifrado: no se guarda nada. Usa la versión portable.",
   "encryption.error.decrypt_with_password": "No se pudieron descifrar los datos (están dañados o se guardaron con otra contraseña).",
   "encryption.error.decrypt": "No se pudo descifrar la configuración (¿es de otro usuario u otro equipo?).",
 

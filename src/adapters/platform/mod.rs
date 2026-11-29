@@ -1,5 +1,5 @@
 //! Lo que depende del sistema operativo, en un solo sitio. Cada sistema tiene
-//! su carpeta (de momento solo `windows/`) y todas ofrecen lo mismo, con los
+//! su carpeta (`windows/` y `linux/`) y todas ofrecen lo mismo, con los
 //! mismos nombres, para que el resto del programa no sepa en cuál está:
 //!
 //! | Nombre                                      | Para qué                                                    |
@@ -27,14 +27,18 @@ mod windows;
 #[cfg(windows)]
 pub use self::windows::*;
 
-// Lo de Linux que ya está escrito: aún no se compila para Linux (falta el
-// resto de la tabla), pero se prueba con los demás tests.
+#[cfg(target_os = "linux")]
+mod linux;
+#[cfg(target_os = "linux")]
+pub use self::linux::*;
+
+// Los accesos directos de Linux son solo ficheros: se prueban también en Windows.
 #[cfg(all(test, windows))]
 #[path = "linux/program_shortcuts.rs"]
 mod linux_program_shortcuts;
 
-#[cfg(not(windows))]
+#[cfg(not(any(windows, target_os = "linux")))]
 compile_error!(
-    "De momento la consola solo funciona en Windows. Para otro sistema, añade su carpeta en \
+    "La consola solo funciona en Windows y Linux. Para otro sistema, añade su carpeta en \
      src/adapters/platform/ con lo que lista la tabla de src/adapters/platform/mod.rs."
 );

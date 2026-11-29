@@ -317,6 +317,7 @@
   "encryption.error.encrypt": "Windows could not encrypt the settings.",
   "encryption.error.decrypt": "Could not decrypt the settings (do they belong to another user or computer?).",
   "encryption.error.encrypt_with_password": "Could not encrypt the data.",
+  "encryption.error.not_available": "Encrypted storage is not available on Linux yet: nothing is saved. Use the portable version.",
   "encryption.error.decrypt_with_password": "Could not decrypt the data (it is damaged, or was saved with another password).",
 
   "unlock.create.title": "Create the password",

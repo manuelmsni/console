@@ -837,6 +837,7 @@ dependencies = [
  "dirs 5.0.1",
  "eframe",
  "egui_material_icons",
+ "libc",
  "png 0.17.16",
  "portable-pty",
  "raw-window-handle",

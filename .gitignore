@@ -1,3 +1,7 @@
 /target
 # Notas y ajustes de Claude Code: solo en local, no se publican.
 /.claude/
+# Carpeta de compilación local de cada copia (scripts/use-local-target.ps1).
+/.cargo/
+# Contraseña y ajustes del escritorio Linux de pruebas.
+/docker/linux/.env

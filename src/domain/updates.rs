@@ -52,9 +52,9 @@ impl fmt::Display for Version {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum OperatingSystem {
+    #[cfg_attr(not(windows), allow(dead_code))]
     Windows,
-    /// Prevista: se usará cuando exista `adapters/platform/linux`.
-    #[allow(dead_code)]
+    #[cfg_attr(windows, allow(dead_code))]
     Linux,
 }
 

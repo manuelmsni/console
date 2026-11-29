@@ -56,7 +56,8 @@ impl DesktopIntegration {
                 show_window_too();
             });
         }
-        let (system_tray, problem) = match main_window.map(|window| SystemTray::create(window, egui_context)) {
+        let window_for_tray = main_window.filter(|_| MainWindow::SUPPORTS_SYSTEM_TRAY);
+        let (system_tray, problem) = match window_for_tray.map(|window| SystemTray::create(window, egui_context)) {
             Some(Ok(tray)) => (Some(tray), None),
             Some(Err(error)) => (None, Some(error)),
             None => (None, None),

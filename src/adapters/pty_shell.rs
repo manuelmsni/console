@@ -36,6 +36,13 @@ impl ShellLauncher for PtyShellLauncher {
 
         let mut command = CommandBuilder::new(&profile.program);
         command.args(&profile.arguments);
+        // Lanzada desde el escritorio no hay `TERM`, y sin él no hay colores ni
+        // funcionan los programas a pantalla completa.
+        #[cfg(not(windows))]
+        {
+            command.env("TERM", "xterm-256color");
+            command.env("COLORTERM", "truecolor");
+        }
         let existing_folder = folder.map(PathBuf::from).filter(|folder| folder.is_dir());
         if let Some(start_folder) = existing_folder.or_else(dirs::home_dir) {
             command.cwd(start_folder);

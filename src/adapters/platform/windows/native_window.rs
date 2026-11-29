@@ -10,6 +10,8 @@ pub struct MainWindow {
 }
 
 impl MainWindow {
+    pub const SUPPORTS_SYSTEM_TRAY: bool = true;
+
     pub fn of(creation_context: &eframe::CreationContext) -> Option<Self> {
         match creation_context.window_handle().ok()?.as_raw() {
             RawWindowHandle::Win32(win32) => Some(Self { handle: win32.hwnd.get() }),

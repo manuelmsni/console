@@ -317,6 +317,7 @@
   "encryption.error.encrypt": "Windows n’a pas pu chiffrer les paramètres.",
   "encryption.error.decrypt": "Impossible de déchiffrer les paramètres (appartiennent-ils à un autre utilisateur ou à un autre ordinateur ?).",
   "encryption.error.encrypt_with_password": "Impossible de chiffrer les données.",
+  "encryption.error.not_available": "Le stockage chiffré n'est pas encore disponible sous Linux : rien n'est enregistré. Utilisez la version portable.",
   "encryption.error.decrypt_with_password": "Impossible de déchiffrer les données (elles sont endommagées, ou ont été enregistrées avec un autre mot de passe).",
 
   "unlock.create.title": "Créez le mot de passe",

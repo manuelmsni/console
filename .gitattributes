@@ -1,2 +1,5 @@
+# Finales de línea LF en todos los sistemas: la misma copia se usa desde Windows y desde Linux.
+* text=auto eol=lf
+
 # Ejecutables de terceros: se guardan tal cual, sin tocar finales de línea.
 vendor/conpty/x64/** binary
